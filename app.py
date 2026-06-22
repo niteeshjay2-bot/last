@@ -57,12 +57,15 @@ class InfyNestHandler(BaseHTTPRequestHandler):
         else:
             self.wfile.write(content)
 
-    def _redirect(self, location, session_id=None):
+    def _redirect(self, location, session_id=None, clear_cookie=False):
         """Send redirect response"""
         self.send_response(302)
         self.send_header('Location', location)
         if session_id:
             self.send_header('Set-Cookie', f'session_id={session_id}; Path=/; HttpOnly')
+        elif clear_cookie:
+            self.send_header('Set-Cookie', 'session_id=; Path=/; HttpOnly; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+        self.send_header('Content-Length', '0')
         self.end_headers()
 
     def _get_session(self):
@@ -76,7 +79,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
         if content_length == 0:
             return {}
         body = self.rfile.read(content_length).decode('utf-8')
-        parsed = parse_qs(body)
+        parsed = parse_qs(body, keep_blank_values=True)
         # Convert to single values
         return {k: v[0] for k, v in parsed.items()}
 
@@ -194,7 +197,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
 
             if path == '/logout':
                 handle_logout(self.headers.get('Cookie', ''))
-                self._redirect('/', None)
+                self._redirect('/', clear_cookie=True)
                 return
 
             # Profile
