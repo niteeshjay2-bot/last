@@ -116,8 +116,12 @@ class InfyNestHandler(BaseHTTPRequestHandler):
         query_params = parse_qs(parsed.query)
         session = self._get_session()
 
-        # Add session to template context
-        template_engine.session = session
+        # Set session context for all template renders
+        template_engine.session_context = {
+            'session_logged_in': 'true' if session else 'false',
+            'session_username': session.get('username', '') if session else '',
+            'session_role': session.get('role', '') if session else '',
+        }
 
         try:
             # Static files
@@ -183,7 +187,8 @@ class InfyNestHandler(BaseHTTPRequestHandler):
 
             # Auth pages
             if path == '/login':
-                content = handle_login_page(template_engine)
+                msg = query_params.get('msg', [''])[0]
+                content = handle_login_page(template_engine, msg=msg)
                 self._send_response(content)
                 return
 
@@ -194,20 +199,24 @@ class InfyNestHandler(BaseHTTPRequestHandler):
 
             if path == '/logout':
                 handle_logout(self.headers.get('Cookie', ''))
-                self._redirect('/', None)
+                # Clear session cookie by setting it to expired
+                self.send_response(302)
+                self.send_header('Location', '/login?msg=logged_out')
+                self.send_header('Set-Cookie', 'session_id=deleted; Path=/; HttpOnly; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+                self.end_headers()
                 return
 
             # Profile
             if path == '/profile':
                 if not session:
-                    self._redirect('/login')
+                    self._redirect('/login?msg=unauthorized')
                     return
                 content = handle_profile(template_engine, session)
                 if content:
                     content = self._inject_session(content, session)
                     self._send_response(content)
                 else:
-                    self._redirect('/login')
+                    self._redirect('/login?msg=unauthorized')
                 return
 
             # Favorites
@@ -236,7 +245,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
                     content = self._inject_session(content, session)
                     self._send_response(content)
                 else:
-                    self._redirect('/login')
+                    self._redirect('/login?msg=unauthorized')
                 return
 
             if path == '/admin/users':
@@ -245,7 +254,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
                     content = self._inject_session(content, session)
                     self._send_response(content)
                 else:
-                    self._redirect('/login')
+                    self._redirect('/login?msg=unauthorized')
                 return
 
             if path == '/admin/properties':
@@ -254,7 +263,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
                     content = self._inject_session(content, session)
                     self._send_response(content)
                 else:
-                    self._redirect('/login')
+                    self._redirect('/login?msg=unauthorized')
                 return
 
             # API endpoints
@@ -300,7 +309,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
             if path == '/login':
                 content, session_id = handle_login(template_engine, form_data)
                 if session_id:
-                    self._redirect('/', session_id)
+                    self._redirect('/properties?msg=welcome', session_id)
                 else:
                     self._send_response(content)
                 return
@@ -337,17 +346,7 @@ class InfyNestHandler(BaseHTTPRequestHandler):
             self._send_response(f"<h1>500 Internal Server Error</h1><p>{str(e)}</p>", 500)
 
     def _inject_session(self, content, session):
-        """Inject session info into rendered content"""
-        if not content:
-            return content
-        if session:
-            content = content.replace('{{SESSION_USERNAME}}', session.get('username', ''))
-            content = content.replace('{{SESSION_ROLE}}', session.get('role', ''))
-            content = content.replace('{{SESSION_LOGGED_IN}}', 'true')
-        else:
-            content = content.replace('{{SESSION_USERNAME}}', '')
-            content = content.replace('{{SESSION_ROLE}}', '')
-            content = content.replace('{{SESSION_LOGGED_IN}}', 'false')
+        """Inject session info into rendered content - not needed anymore since session is in context"""
         return content
 
     def _render_404(self):

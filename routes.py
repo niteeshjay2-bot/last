@@ -352,9 +352,16 @@ def handle_recommendation_result(template_engine, form_data, session):
 # AUTH HANDLERS
 # ============================================================
 
-def handle_login_page(template_engine):
+def handle_login_page(template_engine, msg=''):
     """Login page"""
-    return template_engine.render('login.html', {})
+    context = {}
+    if msg == 'logged_out':
+        context['success'] = 'You have been successfully logged out.'
+    elif msg == 'registered':
+        context['success'] = 'Account created successfully! Please login.'
+    elif msg == 'unauthorized':
+        context['error'] = 'Please login to access that page.'
+    return template_engine.render('login.html', context)
 
 
 def handle_login(template_engine, form_data):

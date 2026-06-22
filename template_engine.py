@@ -14,23 +14,24 @@ class TemplateEngine:
     def __init__(self, template_dir='templates'):
         self.template_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), template_dir)
         self.cache = {}
+        self.session_context = {}
 
     def _load_template(self, name):
-        """Load template from file"""
-        if name in self.cache:
-            return self.cache[name]
+        """Load template from file (always fresh - no cache in dev)"""
         filepath = os.path.join(self.template_dir, name)
         if not os.path.exists(filepath):
             return f"<!-- Template not found: {name} -->"
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.read()
-        self.cache[name] = content
         return content
 
     def render(self, template_name, context=None):
         """Render a template with context"""
         if context is None:
             context = {}
+        # Merge session context
+        if self.session_context:
+            context.update(self.session_context)
         template = self._load_template(template_name)
         return self._process(template, context)
 
