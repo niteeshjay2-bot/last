@@ -5,52 +5,192 @@
 {% block content %}
 <section class="auth-section">
     <div class="container">
-        <div class="auth-card">
+        <div class="auth-card auth-card-wide">
             <div class="auth-header">
-                <h1>&#128221; Create Account</h1>
-                <p>Join INFY Nest AI today</p>
+                <div class="auth-logo">&#127968;</div>
+                <h1>Create Account</h1>
+                <p>Join INFY Nest AI - India's Smartest Real Estate Platform</p>
             </div>
 
             {% if errors %}
             <div class="alert alert-error">
+                <span class="alert-icon">&#9888;</span>
                 {% for err in errors %}
                 <p>{{ err }}</p>
                 {% endfor %}
             </div>
             {% endif %}
 
-            <form action="/register" method="post" class="auth-form">
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" name="full_name" class="form-control" placeholder="Enter your full name" required>
+            {% if success %}
+            <div class="alert alert-success">
+                <span class="alert-icon">&#10004;</span>
+                {{ success }}
+            </div>
+            {% endif %}
+
+            <form action="/register" method="post" class="auth-form" id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="full_name">
+                            <span class="label-icon">&#128100;</span> Full Name
+                        </label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" 
+                               placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">
+                            <span class="label-icon">&#128221;</span> Username
+                        </label>
+                        <input type="text" id="username" name="username" class="form-control" 
+                               placeholder="Choose a username" required autocomplete="username">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Username</label>
-                    <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">
+                            <span class="label-icon">&#9993;</span> Email Address
+                        </label>
+                        <input type="email" id="email" name="email" class="form-control" 
+                               placeholder="Enter email address" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">
+                            <span class="label-icon">&#128222;</span> Phone Number
+                        </label>
+                        <input type="tel" id="phone" name="phone" class="form-control" 
+                               placeholder="Enter phone number (optional)">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" name="email" class="form-control" placeholder="Enter email address" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">
+                            <span class="label-icon">&#128274;</span> Password
+                        </label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" class="form-control" 
+                                   placeholder="Min 6 characters" required autocomplete="new-password"
+                                   onkeyup="checkPasswordStrength()">
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')" title="Show password">
+                                <span id="eyeIcon1">&#128065;</span>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar" id="strengthBar"></div>
+                        </div>
+                        <small class="strength-text" id="strengthText"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password">
+                            <span class="label-icon">&#128274;</span> Confirm Password
+                        </label>
+                        <div class="password-wrapper">
+                            <input type="password" id="confirm_password" name="confirm_password" class="form-control" 
+                                   placeholder="Confirm your password" required autocomplete="new-password"
+                                   onkeyup="checkPasswordMatch()">
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')" title="Show password">
+                                <span id="eyeIcon2">&#128065;</span>
+                            </button>
+                        </div>
+                        <small class="match-text" id="matchText"></small>
+                    </div>
                 </div>
+
                 <div class="form-group">
-                    <label>Phone</label>
-                    <input type="tel" name="phone" class="form-control" placeholder="Enter phone number">
+                    <label class="checkbox-label-inline terms-check">
+                        <input type="checkbox" name="agree_terms" value="1" required>
+                        <span>I agree to the Terms of Service and Privacy Policy</span>
+                    </label>
                 </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password" class="form-control" placeholder="Create password (min 6 chars)" required>
-                </div>
-                <div class="form-group">
-                    <label>Confirm Password</label>
-                    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm password" required>
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block btn-login">
+                    <span class="btn-text">Create My Account</span>
+                    <span class="btn-icon">&#10148;</span>
+                </button>
             </form>
 
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+
             <div class="auth-footer">
-                <p>Already have an account? <a href="/login">Login here</a></p>
+                <p>Already have an account? <a href="/login" class="register-link">Login here</a></p>
             </div>
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId) {
+    var input = document.getElementById(fieldId);
+    var iconId = fieldId === 'password' ? 'eyeIcon1' : 'eyeIcon2';
+    var icon = document.getElementById(iconId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '&#128064;';
+    } else {
+        input.type = 'password';
+        icon.innerHTML = '&#128065;';
+    }
+}
+
+function checkPasswordStrength() {
+    var pw = document.getElementById('password').value;
+    var bar = document.getElementById('strengthBar');
+    var text = document.getElementById('strengthText');
+    var strength = 0;
+
+    if (pw.length >= 6) strength += 1;
+    if (pw.length >= 8) strength += 1;
+    if (/[A-Z]/.test(pw)) strength += 1;
+    if (/[0-9]/.test(pw)) strength += 1;
+    if (/[^A-Za-z0-9]/.test(pw)) strength += 1;
+
+    var width = (strength / 5) * 100;
+    var color = strength <= 1 ? '#E74C3C' : strength <= 2 ? '#F39C12' : strength <= 3 ? '#F1C40F' : '#27AE60';
+    var label = strength <= 1 ? 'Weak' : strength <= 2 ? 'Fair' : strength <= 3 ? 'Good' : 'Strong';
+
+    bar.style.width = width + '%';
+    bar.style.background = color;
+    text.innerHTML = pw.length > 0 ? 'Password strength: ' + label : '';
+    text.style.color = color;
+}
+
+function checkPasswordMatch() {
+    var pw = document.getElementById('password').value;
+    var cpw = document.getElementById('confirm_password').value;
+    var text = document.getElementById('matchText');
+
+    if (cpw.length === 0) {
+        text.innerHTML = '';
+        return;
+    }
+
+    if (pw === cpw) {
+        text.innerHTML = '&#10004; Passwords match';
+        text.style.color = '#27AE60';
+    } else {
+        text.innerHTML = '&#10008; Passwords do not match';
+        text.style.color = '#E74C3C';
+    }
+}
+
+// Form submit loading state
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    var pw = document.getElementById('password').value;
+    var cpw = document.getElementById('confirm_password').value;
+    if (pw !== cpw) {
+        e.preventDefault();
+        document.getElementById('matchText').innerHTML = '&#10008; Passwords do not match';
+        document.getElementById('matchText').style.color = '#E74C3C';
+        return;
+    }
+    var btn = this.querySelector('.btn-login');
+    btn.innerHTML = '<span class="btn-text">Creating Account...</span> <span class="btn-spinner">&#8635;</span>';
+    btn.disabled = true;
+});
+</script>
 {% endblock %}
