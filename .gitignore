@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pyo
+database/
+ml_models/
+static/images/properties/

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Prediction - {{ result.property_name }}{% endblock %}
+
+{% block content %}
+<section class="page-header gradient-header">
+    <div class="container">
+        <h1>&#129302; AI Valuation Report</h1>
+        <p>Comprehensive AI analysis for {{ result.property_name }}</p>
+    </div>
+</section>
+
+<section class="prediction-result-section">
+    <div class="container">
+        <div class="result-header-card">
+            <div class="result-property-info">
+                <h2>{{ result.property_name }}</h2>
+                <p>&#128205; {{ result.city }}, {{ result.state }} | {{ result.property_type }} | {{ result.bedrooms }} BHK | {{ result.built_up_area }} sqft</p>
+            </div>
+        </div>
+
+        <div class="valuation-grid">
+            <!-- Price Comparison -->
+            <div class="valuation-card">
+                <h3>&#128176; Price Analysis</h3>
+                <div class="price-comparison">
+                    <div class="price-item">
+                        <span class="price-label">Market Price</span>
+                        <span class="price-value actual">&#8377; {{ result.actual_price|currency }}</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">AI Predicted Price</span>
+                        <span class="price-value predicted">&#8377; {{ result.predicted_price|currency }}</span>
+                    </div>
+                </div>
+                <div class="confidence-section">
+                    <div class="confidence-bar-full">
+                        <div class="confidence-fill" style="width: {{ result.confidence }}%"></div>
+                    </div>
+                    <span class="confidence-label">Confidence: {{ result.confidence }}%</span>
+                </div>
+            </div>
+
+            <!-- Valuation Status -->
+            <div class="valuation-card">
+                <h3>&#128200; Market Valuation</h3>
+                <div class="valuation-status valuation-{{ result.valuation }}">
+                    <div class="valuation-badge">{{ result.valuation }}</div>
+                    <p class="valuation-desc">{{ result.valuation_desc }}</p>
+                </div>
+            </div>
+
+            <!-- Investment Score -->
+            <div class="valuation-card">
+                <h3>&#127942; Investment Score</h3>
+                <div class="investment-circle-large">
+                    <div class="circle-score">{{ result.investment_score }}</div>
+                    <div class="circle-max">/100</div>
+                </div>
+                <div class="investment-grade-badge grade-{{ result.investment_grade }}">
+                    Grade {{ result.investment_grade }}
+                </div>
+            </div>
+
+            <!-- Model Predictions -->
+            <div class="valuation-card">
+                <h3>&#129302; ML Model Results</h3>
+                <div class="model-results-list">
+                    <div class="model-row">
+                        <span>Random Forest</span>
+                        <span>&#8377; {{ result.rf_prediction|currency }}</span>
+                    </div>
+                    <div class="model-row">
+                        <span>Gradient Boosting</span>
+                        <span>&#8377; {{ result.gb_prediction|currency }}</span>
+                    </div>
+                    <div class="model-row ensemble">
+                        <span>Ensemble (Final)</span>
+                        <span>&#8377; {{ result.predicted_price|currency }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Future Projections -->
+            <div class="valuation-card wide">
+                <h3>&#128640; Future Value Projections</h3>
+                <p class="appreciation-note">Expected Annual Appreciation: {{ result.appreciation_rate }}%</p>
+                <div class="projection-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-year">Today</div>
+                        <div class="timeline-value">&#8377; {{ result.predicted_price|currency }}</div>
+                    </div>
+                    <div class="timeline-arrow">&#8594;</div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">1 Year</div>
+                        <div class="timeline-value">&#8377; {{ result.value_1yr|currency }}</div>
+                    </div>
+                    <div class="timeline-arrow">&#8594;</div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">3 Years</div>
+                        <div class="timeline-value">&#8377; {{ result.value_3yr|currency }}</div>
+                    </div>
+                    <div class="timeline-arrow">&#8594;</div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">5 Years</div>
+                        <div class="timeline-value highlight">&#8377; {{ result.value_5yr|currency }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/property/{{ result.property_id }}" class="btn btn-outline btn-lg">Back to Property</a>
+            <a href="/predict" class="btn btn-primary btn-lg">Predict Another</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Users{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1>&#128100; Manage Users</h1>
+    </div>
+</section>
+
+<section class="admin-section">
+    <div class="container">
+        <div class="admin-nav">
+            <a href="/admin" class="admin-nav-item">Dashboard</a>
+            <a href="/admin/users" class="admin-nav-item active">Users</a>
+            <a href="/admin/properties" class="admin-nav-item">Properties</a>
+        </div>
+
+        <div class="admin-card full-width">
+            <h3>All Users ({{ users|length }})</h3>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Full Name</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td><strong>{{ user.username }}</strong></td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.full_name }}</td>
+                            <td>{{ user.phone }}</td>
+                            <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>{{ user.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

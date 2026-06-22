@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Price Prediction{% endblock %}
+
+{% block content %}
+<section class="page-header gradient-header">
+    <div class="container">
+        <h1>&#129302; AI Price Prediction</h1>
+        <p>Get accurate price predictions powered by Random Forest & Gradient Boosting ML models</p>
+    </div>
+</section>
+
+<section class="prediction-section">
+    <div class="container">
+        <div class="prediction-grid">
+            <!-- Prediction Form -->
+            <div class="prediction-form-card">
+                <h2>Enter Property Details</h2>
+                <form action="/predict" method="post" class="prediction-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>City</label>
+                            <select name="city" class="form-control" required>
+                                <option value="">Select City</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Property Type</label>
+                            <select name="property_type" class="form-control" required>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Independent House">Independent House</option>
+                                <option value="Plot">Plot</option>
+                                <option value="Commercial Building">Commercial Building</option>
+                                <option value="Office Space">Office Space</option>
+                                <option value="Penthouse">Penthouse</option>
+                                <option value="Duplex House">Duplex House</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bedrooms</label>
+                            <select name="bedrooms" class="form-control">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bathrooms</label>
+                            <select name="bathrooms" class="form-control">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Built-up Area (sqft)</label>
+                            <input type="number" name="built_up_area" class="form-control" value="1200" min="200" max="10000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Carpet Area (sqft)</label>
+                            <input type="number" name="carpet_area" class="form-control" value="1000" min="150" max="8000">
+                        </div>
+                        <div class="form-group">
+                            <label>Floor Number</label>
+                            <input type="number" name="floor_number" class="form-control" value="3" min="0" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Floors</label>
+                            <input type="number" name="total_floors" class="form-control" value="10" min="1" max="60">
+                        </div>
+                        <div class="form-group">
+                            <label>Property Age (years)</label>
+                            <input type="number" name="property_age" class="form-control" value="2" min="0" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label>Facing Direction</label>
+                            <select name="facing_direction" class="form-control">
+                                <option value="East">East</option>
+                                <option value="North">North</option>
+                                <option value="West">West</option>
+                                <option value="South">South</option>
+                                <option value="North-East">North-East</option>
+                                <option value="South-East">South-East</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Parking (0-2)</label>
+                            <input type="number" name="parking" class="form-control" value="1" min="0" max="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Security Level (0-3)</label>
+                            <input type="number" name="security" class="form-control" value="2" min="0" max="3">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">&#129302; Get AI Prediction</button>
+                </form>
+            </div>
+
+
+            <!-- Results Panel -->
+            <div class="prediction-results">
+                {% if result %}
+                <div class="result-card">
+                    <h2>&#128200; AI Prediction Results</h2>
+                    <div class="result-main-price">
+                        <div class="result-label">Predicted Price</div>
+                        <div class="result-price">&#8377; {{ result.predicted_price|currency }}</div>
+                        <div class="result-confidence">
+                            <span class="confidence-bar" style="width: {{ result.confidence }}%"></span>
+                            <span class="confidence-text">Confidence: {{ result.confidence }}%</span>
+                        </div>
+                    </div>
+
+                    <div class="result-models">
+                        <div class="model-result">
+                            <span class="model-name">Random Forest</span>
+                            <span class="model-price">&#8377; {{ result.rf_prediction|currency }}</span>
+                        </div>
+                        <div class="model-result">
+                            <span class="model-name">Gradient Boosting</span>
+                            <span class="model-price">&#8377; {{ result.gb_prediction|currency }}</span>
+                        </div>
+                    </div>
+
+                    <div class="result-investment">
+                        <h3>Investment Analysis</h3>
+                        <div class="investment-score-circle">
+                            <span class="score-value">{{ result.investment_score }}</span>
+                            <span class="score-label">/ 100</span>
+                        </div>
+                        <div class="investment-grade grade-{{ result.investment_grade }}">
+                            Grade: {{ result.investment_grade }}
+                        </div>
+                    </div>
+
+                    <div class="result-appreciation">
+                        <h3>Future Value Projection</h3>
+                        <div class="appreciation-rate">Expected Annual Appreciation: {{ result.appreciation_rate }}%</div>
+                        <div class="future-values">
+                            <div class="future-item">
+                                <span class="future-year">1 Year</span>
+                                <span class="future-price">&#8377; {{ result.value_1yr|currency }}</span>
+                            </div>
+                            <div class="future-item">
+                                <span class="future-year">3 Years</span>
+                                <span class="future-price">&#8377; {{ result.value_3yr|currency }}</span>
+                            </div>
+                            <div class="future-item">
+                                <span class="future-year">5 Years</span>
+                                <span class="future-price">&#8377; {{ result.value_5yr|currency }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="result-placeholder">
+                    <div class="placeholder-icon">&#129302;</div>
+                    <h3>AI Prediction Engine Ready</h3>
+                    <p>Fill in the property details and click "Get AI Prediction" to see the results.</p>
+                    <div class="model-info">
+                        <h4>Models Used:</h4>
+                        <ul>
+                            <li>&#9989; Random Forest Regressor (15 trees)</li>
+                            <li>&#9989; Gradient Boosting Regressor (30 estimators)</li>
+                            <li>&#9989; Ensemble Weighted Average</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

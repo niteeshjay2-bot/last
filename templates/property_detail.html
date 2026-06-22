@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ property.name }}{% endblock %}
+
+{% block content %}
+<section class="property-detail-header">
+    <div class="container">
+        <div class="detail-breadcrumb">
+            <a href="/">Home</a> &raquo; <a href="/properties">Properties</a> &raquo; {{ property.name }}
+        </div>
+    </div>
+</section>
+
+<section class="property-detail-section">
+    <div class="container">
+        <div class="detail-grid">
+            <!-- Left Column - Images & Info -->
+            <div class="detail-main">
+                <!-- Image Gallery -->
+                <div class="detail-gallery">
+                    <div class="gallery-main">
+                        <div class="property-img-placeholder large" style="background: linear-gradient(135deg, #0A192F, #00C896);">
+                            <span>&#127968; {{ property.property_type }}</span>
+                        </div>
+                    </div>
+                    <div class="gallery-thumbs">
+                        {% for img in images %}
+                        <div class="gallery-thumb">
+                            <div class="property-img-placeholder thumb" style="background: linear-gradient(135deg, #1a1a2e, #00C896);">
+                                <span>{{ img.caption }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Property Description -->
+                <div class="detail-card">
+                    <h2>About this Property</h2>
+                    <p class="detail-description">{{ property.description }}</p>
+                </div>
+
+                <!-- Property Details Table -->
+                <div class="detail-card">
+                    <h2>Property Details</h2>
+                    <div class="details-table-grid">
+                        <div class="detail-item-row">
+                            <span class="detail-label">Property ID</span>
+                            <span class="detail-value">{{ property.property_id }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Property Type</span>
+                            <span class="detail-value">{{ property.property_type }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Built-up Area</span>
+                            <span class="detail-value">{{ property.built_up_area }} sqft</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Carpet Area</span>
+                            <span class="detail-value">{{ property.carpet_area }} sqft</span>
+                        </div>
+
+                        {% if property.bedrooms %}
+                        <div class="detail-item-row">
+                            <span class="detail-label">Bedrooms</span>
+                            <span class="detail-value">{{ property.bedrooms }}</span>
+                        </div>
+                        {% endif %}
+                        {% if property.bathrooms %}
+                        <div class="detail-item-row">
+                            <span class="detail-label">Bathrooms</span>
+                            <span class="detail-value">{{ property.bathrooms }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="detail-item-row">
+                            <span class="detail-label">Balconies</span>
+                            <span class="detail-value">{{ property.balconies }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Floor</span>
+                            <span class="detail-value">{{ property.floor_number }} of {{ property.total_floors }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Property Age</span>
+                            <span class="detail-value">{{ property.property_age }} years</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Facing</span>
+                            <span class="detail-value">{{ property.facing_direction }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Ownership</span>
+                            <span class="detail-value">{{ property.ownership_type }}</span>
+                        </div>
+                        <div class="detail-item-row">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value status-badge">{{ property.available_status }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div class="detail-card">
+                    <h2>Amenities</h2>
+                    <div class="amenities-grid">
+                        {% if amenities.car_parking %}
+                        <div class="amenity-item active">&#128663; Car Parking</div>
+                        {% endif %}
+                        {% if amenities.covered_parking %}
+                        <div class="amenity-item active">&#127359; Covered Parking</div>
+                        {% endif %}
+                        {% if amenities.water_facility %}
+                        <div class="amenity-item active">&#128167; Water Facility</div>
+                        {% endif %}
+                        {% if amenities.borewell_water %}
+                        <div class="amenity-item active">&#128167; Borewell Water</div>
+                        {% endif %}
+                        {% if amenities.corporation_water %}
+                        <div class="amenity-item active">&#128167; Corporation Water</div>
+                        {% endif %}
+                        {% if amenities.water_24x7 %}
+                        <div class="amenity-item active">&#128167; 24x7 Water</div>
+                        {% endif %}
+                        {% if amenities.power_backup %}
+                        <div class="amenity-item active">&#9889; Power Backup</div>
+                        {% endif %}
+                        {% if amenities.lift %}
+                        <div class="amenity-item active">&#128316; Lift</div>
+                        {% endif %}
+                        {% if amenities.swimming_pool %}
+                        <div class="amenity-item active">&#127946; Swimming Pool</div>
+                        {% endif %}
+                        {% if amenities.gym %}
+                        <div class="amenity-item active">&#127947; Gym</div>
+                        {% endif %}
+                        {% if amenities.garden %}
+                        <div class="amenity-item active">&#127795; Garden</div>
+                        {% endif %}
+                        {% if amenities.security %}
+                        <div class="amenity-item active">&#128737; Security</div>
+                        {% endif %}
+                        {% if amenities.cctv %}
+                        <div class="amenity-item active">&#128249; CCTV</div>
+                        {% endif %}
+                        {% if amenities.club_house %}
+                        <div class="amenity-item active">&#127970; Club House</div>
+                        {% endif %}
+                        {% if amenities.children_play_area %}
+                        <div class="amenity-item active">&#127922; Play Area</div>
+                        {% endif %}
+                        {% if amenities.indoor_games %}
+                        <div class="amenity-item active">&#127923; Indoor Games</div>
+                        {% endif %}
+                        {% if amenities.jogging_track %}
+                        <div class="amenity-item active">&#127939; Jogging Track</div>
+                        {% endif %}
+                        {% if amenities.wifi %}
+                        <div class="amenity-item active">&#128246; WiFi</div>
+                        {% endif %}
+                        {% if amenities.solar_power %}
+                        <div class="amenity-item active">&#9728; Solar Power</div>
+                        {% endif %}
+                        {% if amenities.rainwater_harvesting %}
+                        <div class="amenity-item active">&#127783; Rainwater Harvesting</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Right Sidebar -->
+            <div class="detail-sidebar">
+                <!-- Price Card -->
+                <div class="sidebar-card price-card">
+                    <div class="price-label">Listed Price</div>
+                    <div class="price-amount">&#8377; {{ property.price|currency }}</div>
+                    <div class="price-persqft">&#8377; {{ property.price_per_sqft|comma }} / sqft</div>
+                    <a href="/predict/{{ property.id }}" class="btn btn-primary btn-block">Get AI Price Prediction</a>
+                    <a href="/favorite/add/{{ property.id }}" class="btn btn-outline btn-block">&#10084; Save to Wishlist</a>
+                </div>
+
+                <!-- Location Card -->
+                <div class="sidebar-card">
+                    <h3>&#128205; Location</h3>
+                    <div class="location-details">
+                        <p><strong>City:</strong> {{ property.city_name }}</p>
+                        <p><strong>State:</strong> {{ property.state_name }}</p>
+                        <p><strong>Area:</strong> {{ property.area }}</p>
+                        <p><strong>Locality:</strong> {{ property.locality }}</p>
+                        <p><strong>Landmark:</strong> {{ property.landmark }}</p>
+                        <p><strong>Pincode:</strong> {{ property.pincode }}</p>
+                    </div>
+                </div>
+
+                <!-- Quick Facts -->
+                <div class="sidebar-card">
+                    <h3>&#128221; Quick Facts</h3>
+                    <div class="quick-facts">
+                        {% if property.ready_to_move %}
+                        <div class="fact-badge positive">Ready to Move</div>
+                        {% else %}
+                        <div class="fact-badge">Under Construction</div>
+                        {% endif %}
+                        <div class="fact-badge">{{ property.facing_direction }} Facing</div>
+                        <div class="fact-badge">{{ property.ownership_type }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Properties -->
+        {% if similar_properties %}
+        <div class="similar-section">
+            <h2 class="section-title">Similar Properties</h2>
+            <div class="property-grid">
+                {% for prop in similar_properties %}
+                <div class="property-card">
+                    <div class="property-image">
+                        <div class="property-badge">{{ prop.property_type }}</div>
+                        <div class="property-img-placeholder" style="background: linear-gradient(135deg, #1a1a2e, #00C896);">
+                            <span>&#127968;</span>
+                        </div>
+                    </div>
+                    <div class="property-info">
+                        <h3 class="property-name">{{ prop.name }}</h3>
+                        <p class="property-location">&#128205; {{ prop.city_name }}</p>
+                        <div class="property-price-row">
+                            <span class="property-price">&#8377; {{ prop.price|currency }}</span>
+                            <a href="/property/{{ prop.id }}" class="btn btn-sm btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

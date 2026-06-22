@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Properties{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1>&#127968; Manage Properties</h1>
+        <p>Total: {{ total|comma }} properties</p>
+    </div>
+</section>
+
+<section class="admin-section">
+    <div class="container">
+        <div class="admin-nav">
+            <a href="/admin" class="admin-nav-item">Dashboard</a>
+            <a href="/admin/users" class="admin-nav-item">Users</a>
+            <a href="/admin/properties" class="admin-nav-item active">Properties</a>
+        </div>
+
+        <div class="admin-card full-width">
+            <h3>Properties (Page {{ page }} of {{ total_pages }})</h3>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Property ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>City</th>
+                            <th>State</th>
+                            <th>Price</th>
+                            <th>BHK</th>
+                            <th>Area</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prop in properties %}
+                        <tr>
+                            <td>{{ prop.id }}</td>
+                            <td><code>{{ prop.property_id }}</code></td>
+                            <td><a href="/property/{{ prop.id }}">{{ prop.name }}</a></td>
+                            <td>{{ prop.property_type }}</td>
+                            <td>{{ prop.city_name }}</td>
+                            <td>{{ prop.state_name }}</td>
+                            <td>&#8377; {{ prop.price|currency }}</td>
+                            <td>{{ prop.bedrooms }}</td>
+                            <td>{{ prop.built_up_area }} sqft</td>
+                            <td><span class="status-badge">{{ prop.available_status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination admin-pagination">
+                {% if page > 1 %}
+                <a href="/admin/properties?page=1" class="page-link">&laquo; First</a>
+                {% endif %}
+                <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+                {% if page < total_pages %}
+                <a href="/admin/properties?page={{ total_pages }}" class="page-link">Last &raquo;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Recommendations{% endblock %}
+
+{% block content %}
+<section class="page-header gradient-header">
+    <div class="container">
+        <h1>&#128161; AI Property Recommendations</h1>
+        <p>Tell us your preferences and our AI will find the perfect property match</p>
+    </div>
+</section>
+
+<section class="recommendation-section">
+    <div class="container">
+        <div class="recommendation-grid">
+            <!-- Preferences Form -->
+            <div class="recommendation-form-card">
+                <h2>Your Preferences</h2>
+                <form action="/recommend" method="post" class="recommendation-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Min Budget (&#8377;)</label>
+                            <select name="budget_min" class="form-control">
+                                <option value="">No Minimum</option>
+                                <option value="1000000">10 Lakh</option>
+                                <option value="2500000">25 Lakh</option>
+                                <option value="5000000">50 Lakh</option>
+                                <option value="10000000">1 Crore</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Budget (&#8377;)</label>
+                            <select name="budget_max" class="form-control">
+                                <option value="">No Maximum</option>
+                                <option value="2500000">25 Lakh</option>
+                                <option value="5000000">50 Lakh</option>
+                                <option value="10000000">1 Crore</option>
+                                <option value="25000000">2.5 Crore</option>
+                                <option value="50000000">5 Crore</option>
+                                <option value="100000000">10 Crore</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred State</label>
+                            <select name="state" class="form-control" onchange="loadCitiesRec(this.value)">
+                                <option value="">Any State</option>
+                                {% for state in states %}
+                                <option value="{{ state.name }}">{{ state.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred City</label>
+                            <select name="city" class="form-control" id="citySelectRec">
+                                <option value="">Any City</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Property Type</label>
+                            <select name="property_type" class="form-control">
+                                <option value="">Any Type</option>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Independent House">Independent House</option>
+                                <option value="Plot">Plot</option>
+                                <option value="Penthouse">Penthouse</option>
+                                <option value="Duplex House">Duplex House</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bedrooms</label>
+                            <select name="bedrooms" class="form-control">
+                                <option value="">Any</option>
+                                <option value="1">1 BHK</option>
+                                <option value="2">2 BHK</option>
+                                <option value="3">3 BHK</option>
+                                <option value="4">4 BHK</option>
+                                <option value="5">5+ BHK</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bathrooms</label>
+                            <select name="bathrooms" class="form-control">
+                                <option value="">Any</option>
+                                <option value="1">1+</option>
+                                <option value="2">2+</option>
+                                <option value="3">3+</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <h3 class="form-section-title">Required Amenities</h3>
+                    <div class="amenities-checkboxes">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="parking_required" value="1"> &#128663; Parking
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="water_required" value="1"> &#128167; Water Facility
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="gym_required" value="1"> &#127947; Gym
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="pool_required" value="1"> &#127946; Swimming Pool
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="metro_nearby" value="1"> &#128646; Metro Nearby
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="school_nearby" value="1"> &#127979; School Nearby
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="hospital_nearby" value="1"> &#127973; Hospital Nearby
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="ready_to_move" value="1"> &#9989; Ready to Move
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">&#128161; Get AI Recommendations</button>
+                </form>
+            </div>
+
+            <!-- Results -->
+            <div class="recommendation-results">
+                {% if results %}
+                <div class="results-header">
+                    <h2>&#127942; Top {{ results|length }} Matches Found</h2>
+                    <p>AI-ranked properties based on your preferences</p>
+                </div>
+                <div class="recommendation-list">
+                    {% for prop in results %}
+                    <div class="recommendation-item">
+                        <div class="rec-rank">{{ loop.index }}</div>
+                        <div class="rec-info">
+                            <h3>{{ prop.name }}</h3>
+                            <p class="rec-location">&#128205; {{ prop.city }}, {{ prop.state }}</p>
+                            <div class="rec-details">
+                                <span>{{ prop.property_type }}</span>
+                                {% if prop.bedrooms %}
+                                <span>{{ prop.bedrooms }} BHK</span>
+                                {% endif %}
+                                <span>{{ prop.built_up_area }} sqft</span>
+                            </div>
+                        </div>
+                        <div class="rec-right">
+                            <div class="rec-price">&#8377; {{ prop.price|currency }}</div>
+                            <div class="rec-score">Match: {{ prop.match_score }}%</div>
+                            <a href="/property/{{ prop.id }}" class="btn btn-sm btn-primary">View</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="result-placeholder">
+                    <div class="placeholder-icon">&#128161;</div>
+                    <h3>AI Recommendation Engine Ready</h3>
+                    <p>Select your preferences and click "Get AI Recommendations" to find your perfect property.</p>
+                    <div class="model-info">
+                        <h4>How it works:</h4>
+                        <ul>
+                            <li>&#9989; Analyzes 12,000+ properties</li>
+                            <li>&#9989; Matches your budget preferences</li>
+                            <li>&#9989; Scores amenity requirements</li>
+                            <li>&#9989; Ranks by AI match score</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function loadCitiesRec(state) {
+    if (!state) return;
+    fetch('/api/cities?state=' + encodeURIComponent(state))
+        .then(r => r.json())
+        .then(cities => {
+            var select = document.getElementById('citySelectRec');
+            select.innerHTML = '<option value="">Any City</option>';
+            cities.forEach(function(city) {
+                var opt = document.createElement('option');
+                opt.value = city;
+                opt.textContent = city;
+                select.appendChild(opt);
+            });
+        });
+}
+</script>
+{% endblock %}

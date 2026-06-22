@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Properties{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Browse Properties</h1>
+        <p>{{ total }} properties found across India</p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="filters-section">
+    <div class="container">
+        <form action="/properties" method="get" class="filters-form">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>State</label>
+                    <select name="state" class="form-control" onchange="loadCities(this.value)">
+                        <option value="">All States</option>
+                        {% for state in states %}
+                        <option value="{{ state.name }}">{{ state.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>City</label>
+                    <select name="city" class="form-control" id="citySelect">
+                        <option value="">All Cities</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Property Type</label>
+                    <select name="property_type" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Villa">Villa</option>
+                        <option value="Independent House">Independent House</option>
+                        <option value="Plot">Plot</option>
+                        <option value="Commercial Building">Commercial Building</option>
+                        <option value="Office Space">Office Space</option>
+                        <option value="Retail Shop">Retail Shop</option>
+                        <option value="Farm House">Farm House</option>
+                        <option value="Penthouse">Penthouse</option>
+                        <option value="Duplex House">Duplex House</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Bedrooms</label>
+                    <select name="bedrooms" class="form-control">
+                        <option value="">Any</option>
+                        <option value="1">1 BHK</option>
+                        <option value="2">2 BHK</option>
+                        <option value="3">3 BHK</option>
+                        <option value="4">4 BHK</option>
+                        <option value="5">5+ BHK</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Min Budget</label>
+                    <select name="min_price" class="form-control">
+                        <option value="">No Min</option>
+                        <option value="1000000">10 Lakh</option>
+                        <option value="2500000">25 Lakh</option>
+                        <option value="5000000">50 Lakh</option>
+                        <option value="10000000">1 Crore</option>
+                        <option value="25000000">2.5 Crore</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Max Budget</label>
+                    <select name="max_price" class="form-control">
+                        <option value="">No Max</option>
+                        <option value="2500000">25 Lakh</option>
+                        <option value="5000000">50 Lakh</option>
+                        <option value="10000000">1 Crore</option>
+                        <option value="25000000">2.5 Crore</option>
+                        <option value="50000000">5 Crore</option>
+                        <option value="100000000">10 Crore</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="/properties" class="btn btn-outline">Clear All</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+
+<!-- Property Grid -->
+<section class="properties-grid-section">
+    <div class="container">
+        {% if properties %}
+        <div class="property-grid">
+            {% for prop in properties %}
+            <div class="property-card">
+                <div class="property-image">
+                    <div class="property-badge">{{ prop.property_type }}</div>
+                    <div class="property-img-placeholder" style="background: linear-gradient(135deg, #1a1a2e, #16213e);">
+                        <span>&#127968;</span>
+                    </div>
+                </div>
+                <div class="property-info">
+                    <h3 class="property-name">{{ prop.name }}</h3>
+                    <p class="property-location">&#128205; {{ prop.city_name }}, {{ prop.state_name }}</p>
+                    <div class="property-details-row">
+                        {% if prop.bedrooms %}
+                        <span class="detail-item">&#128716; {{ prop.bedrooms }} BHK</span>
+                        {% endif %}
+                        {% if prop.bathrooms %}
+                        <span class="detail-item">&#128704; {{ prop.bathrooms }} Bath</span>
+                        {% endif %}
+                        <span class="detail-item">&#128208; {{ prop.built_up_area }} sqft</span>
+                    </div>
+                    <div class="property-price-row">
+                        <span class="property-price">&#8377; {{ prop.price|currency }}</span>
+                        <a href="/property/{{ prop.id }}" class="btn btn-sm btn-primary">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="/properties?page={{ page }}" class="page-link">&laquo; Prev</a>
+            {% endif %}
+            <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+            {% if page < total_pages %}
+            <a href="/properties?page={{ page }}" class="page-link">Next &raquo;</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <h3>No properties found</h3>
+            <p>Try adjusting your filters or search criteria.</p>
+            <a href="/properties" class="btn btn-primary">View All Properties</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function loadCities(state) {
+    if (!state) return;
+    fetch('/api/cities?state=' + encodeURIComponent(state))
+        .then(r => r.json())
+        .then(cities => {
+            var select = document.getElementById('citySelect');
+            select.innerHTML = '<option value="">All Cities</option>';
+            cities.forEach(function(city) {
+                var opt = document.createElement('option');
+                opt.value = city;
+                opt.textContent = city;
+                select.appendChild(opt);
+            });
+        });
+}
+</script>
+{% endblock %}

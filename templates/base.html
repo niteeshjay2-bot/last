@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}INFY Nest AI{% endblock %} - India's Smartest AI Powered Real Estate Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="nav-brand">
+                <span class="brand-icon">&#127968;</span>
+                <span class="brand-text">INFY Nest <span class="brand-ai">AI</span></span>
+            </a>
+            <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/properties" class="nav-link">Properties</a></li>
+                <li><a href="/predict" class="nav-link">AI Predict</a></li>
+                <li><a href="/recommend" class="nav-link">AI Recommend</a></li>
+
+                <li class="nav-auth" id="authLoggedIn" style="display:none;">
+                    <a href="/profile" class="nav-link">Profile</a>
+                </li>
+                <li class="nav-auth" id="authAdmin" style="display:none;">
+                    <a href="/admin" class="nav-link nav-admin">Admin</a>
+                </li>
+                <li class="nav-auth" id="authLoggedIn2" style="display:none;">
+                    <a href="/logout" class="nav-link btn-nav-logout">Logout</a>
+                </li>
+                <li class="nav-auth" id="authLoggedOut" style="display:none;">
+                    <a href="/login" class="nav-link btn-nav-login">Login</a>
+                </li>
+                <li class="nav-auth" id="authLoggedOut2" style="display:none;">
+                    <a href="/register" class="nav-link btn-nav-register">Register</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3 class="footer-brand">&#127968; INFY Nest AI</h3>
+                    <p>India's Smartest AI Powered Real Estate Platform</p>
+                    <p class="footer-tagline">Find your dream property with AI-powered insights.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="/properties">Browse Properties</a></li>
+                        <li><a href="/predict">AI Price Prediction</a></li>
+                        <li><a href="/recommend">AI Recommendations</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Property Types</h4>
+                    <ul>
+                        <li><a href="/properties?property_type=Apartment">Apartments</a></li>
+                        <li><a href="/properties?property_type=Villa">Villas</a></li>
+                        <li><a href="/properties?property_type=Plot">Plots</a></li>
+                        <li><a href="/properties?property_type=Commercial+Building">Commercial</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Top Cities</h4>
+                    <ul>
+                        <li><a href="/properties?city=Mumbai">Mumbai</a></li>
+                        <li><a href="/properties?city=Bengaluru">Bengaluru</a></li>
+                        <li><a href="/properties?city=Hyderabad">Hyderabad</a></li>
+                        <li><a href="/properties?city=Chennai">Chennai</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 INFY Nest AI. All rights reserved. | India's Smartest AI Powered Real Estate Platform</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function toggleNav() {
+        var menu = document.getElementById('navMenu');
+        menu.classList.toggle('active');
+    }
+    // Session handling
+    var isLoggedIn = '{{SESSION_LOGGED_IN}}' === 'true';
+    var userRole = '{{SESSION_ROLE}}';
+    if (isLoggedIn) {
+        document.getElementById('authLoggedIn').style.display = 'block';
+        document.getElementById('authLoggedIn2').style.display = 'block';
+        if (userRole === 'admin') {
+            document.getElementById('authAdmin').style.display = 'block';
+        }
+    } else {
+        document.getElementById('authLoggedOut').style.display = 'block';
+        document.getElementById('authLoggedOut2').style.display = 'block';
+    }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

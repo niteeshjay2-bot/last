@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1>&#128736; Admin Dashboard</h1>
+        <p>INFY Nest AI Platform Management</p>
+    </div>
+</section>
+
+<section class="admin-section">
+    <div class="container">
+        <!-- Admin Navigation -->
+        <div class="admin-nav">
+            <a href="/admin" class="admin-nav-item active">Dashboard</a>
+            <a href="/admin/users" class="admin-nav-item">Users</a>
+            <a href="/admin/properties" class="admin-nav-item">Properties</a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#00C896;">&#127968;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_properties|comma }}</div>
+                    <div class="admin-stat-label">Total Properties</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#3498DB;">&#127961;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_cities }}</div>
+                    <div class="admin-stat-label">Cities</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#9B59B6;">&#127758;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_states }}</div>
+                    <div class="admin-stat-label">States & UTs</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#E74C3C;">&#128100;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_users }}</div>
+                    <div class="admin-stat-label">Users</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#F39C12;">&#129302;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_predictions }}</div>
+                    <div class="admin-stat-label">AI Predictions</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#1ABC9C;">&#128161;</div>
+                <div class="admin-stat-info">
+                    <div class="admin-stat-number">{{ total_recommendations }}</div>
+                    <div class="admin-stat-label">Recommendations</div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Data Tables -->
+        <div class="admin-grid">
+            <!-- Property Type Distribution -->
+            <div class="admin-card">
+                <h3>Property Type Distribution</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in type_distribution %}
+                            <tr>
+                                <td>{{ item.property_type }}</td>
+                                <td>{{ item.count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Users -->
+            <div class="admin-card">
+                <h3>Recent Users</h3>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email }}</td>
+                                <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                                <td>{{ user.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
